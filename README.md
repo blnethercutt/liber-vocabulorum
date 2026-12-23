@@ -1,13 +1,8 @@
-# Liber Vocabulorum (offline iPad app)
+# Liber Vocabulorum
 
-A Latin vocabulary log for Lingua Latina per se Illustrata that runs in Safari, installs to the Home Screen and works without internet. Your words are stored on the device in IndexedDB; use Backup in the app to save a copy to Files or iCloud Drive.
+A personal Latin vocabulary log for *Lingua Latina per se Illustrata*: log each word form you meet with its chapter and sentence, look it up in an offline Latin dictionary, see full declension and conjugation tables, keep grammar notes and review with spaced repetition. Everything stays on your device, and nothing costs money.
 
-Word lookup and full tables come from the data files of William Whitaker's Words (dictionary and endings), via the MIT-licensed `whitakers-words` package; see `data/LICENSE-whitakers-words.txt`. The parser in `words.js` is written for this app.
+- **Native iPad app:** see [`ios/README.md`](ios/README.md) to install it from Xcode on your Mac.
+- **Web app:** the files at the root of this repository also run in Safari and can be added to the Home Screen when served over HTTPS (for example with GitHub Pages).
 
-## Hosting
-
-Any static HTTPS host works (the offline cache needs HTTPS). GitHub Pages: put these files at the root of a public repository, then Settings > Pages > Deploy from a branch > main / root.
-
-## Updating
-
-After changing any file, bump `VERSION` in `sw.js` so installed copies pick up the change on their next launch with internet.
+Word lookup and full tables use the data files of William Whitaker's Words, via the MIT-licensed `whitakers-words` package (see `data/LICENSE-whitakers-words.txt`). The parser in `words.js` is written for this app.

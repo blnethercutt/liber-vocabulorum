@@ -298,18 +298,39 @@ function idbStore(){
     saveNotes(){return tx('meta','readwrite',s=>s.put(cl(S.notes),'notes')).catch(fail)}
   };
 }
+/* ---------- inside the native iPad app: storage and sharing go through Swift ---------- */
+const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.lv);
+const nat=m=>window.webkit.messageHandlers.lv.postMessage(m);
+function nativeStore(){
+  return{
+    async start(){const d=window.__LV_DATA__||{},ws=d.words||{};Object.keys(ws).forEach(k=>S.words.set(k,ws[k]));S.notes=d.notes||{};S.loaded=true;setStatus('');refresh();renderTopic(true)},
+    async save(w){nat({op:'put',word:cl(w)})},
+    async del(id){nat({op:'del',id:id})},
+    async saveNotes(){nat({op:'notes',notes:cl(S.notes)})}
+  };
+}
 /* ---------- the dictionary runs in a background worker ---------- */
-let worker=null,wid=0,dictReady=false;const wcb={};
+let worker=null,wid=0,dictReady=false,inline=false;const wcb={};
+function onDictReady(n){dictReady=true;$('#b-parse').disabled=false;$('#parsehint').textContent=`Look it up fills in the dictionary form, meaning and grammar from Whitaker's Words (${n.toLocaleString()} entries). You check it before saving.`;if(S.tab==='lexicon'&&!S.editing)renderDetail()}
+function onDictError(){$('#parsehint').textContent='The dictionary could not load. You can still enter words by hand.'}
+function startInline(){
+  /* the native app runs the parser on the page itself */
+  const sc=document.createElement('script');sc.src='words.js';
+  sc.onerror=onDictError;
+  sc.onload=()=>{Promise.all(['data/DICTLINE.GEN','data/DICTLINE.SUP','data/INFLECTS.LAT','data/UNIQUES.LAT'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.text()}))).then(t=>setTimeout(()=>{try{const n=W.init(t[0]+'\n'+t[1],t[2],t[3]);inline=true;onDictReady(n)}catch(e){onDictError()}},50)).catch(onDictError)};
+  document.body.appendChild(sc);
+}
 function startWorker(){
-  try{worker=new Worker('words.js')}catch(e){$('#parsehint').textContent='The dictionary could not start, so enter words by hand.';return}
+  if(NATIVE){startInline();return}
+  try{worker=new Worker('words.js')}catch(e){startInline();return}
   worker.onmessage=ev=>{
     const m=ev.data;
-    if(m.type==='ready'){dictReady=true;$('#b-parse').disabled=false;$('#parsehint').textContent=`Look it up fills in the dictionary form, meaning and grammar from Whitaker's Words (${m.entries.toLocaleString()} entries). You check it before saving.`;if(S.tab==='lexicon'&&!S.editing)renderDetail();return}
-    if(m.type==='error'){$('#parsehint').textContent='The dictionary could not load. You can still enter words by hand.';return}
+    if(m.type==='ready'){onDictReady(m.entries);return}
+    if(m.type==='error'){onDictError();return}
     const cb=wcb[m.id];delete wcb[m.id];if(cb){if(m.error)cb[1](new Error(m.error));else cb[0](m.result)}
   };
 }
-const ask=msg=>new Promise((res,rej)=>{const id=++wid;wcb[id]=[res,rej];worker.postMessage(Object.assign({id},msg))});
+const ask=msg=>inline?new Promise((res,rej)=>{try{if(msg.op==='lookup')res(W.lookup(msg.word));else{const r=msg.ref>=0?msg.ref:W.findRef(msg.sig,msg.lemma,msg.pos);res({ref:r,tables:W.tables(r)})}}catch(e){rej(e)}}):new Promise((res,rej)=>{const id=++wid;wcb[id]=[res,rej];worker.postMessage(Object.assign({id},msg))});
 async function saveWord(w){S.words.set(w.id,w);refresh();const s=await storeP;return s.save(w)}
 async function delWord(id){S.words.delete(id);if(S.sel===id)S.sel=null;refresh();const s=await storeP;return s.del(id)}
 
@@ -324,10 +345,11 @@ function findWord(lemma,pos){const n=norm(lemma);return[...S.words.values()].fin
 function hlSentence(sent,form){const f=norm(form);return String(sent||'').split(/(\p{L}+)/u).map(t=>/\p{L}/u.test(t)&&norm(t)===f?`<b>${esc(t)}</b>`:esc(t)).join('')}
 function tagsHtml(tags){return(tags||[]).filter(k=>TOPIC[k]).map(k=>`<span class="tag">${esc(TOPIC[k].n)}</span>`).join('')}
 async function saveFile(name,data,mime){
+  if(NATIVE){nat({op:'share',name:name,text:data});return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
   catch(e){copy(data)}
 }
-async function copy(data){try{await navigator.clipboard.writeText(data);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}}
+async function copy(data){if(NATIVE){nat({op:'copy',text:data});toast('Copied');return}try{await navigator.clipboard.writeText(data);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}}
 
 /* ---------- header + tabs ---------- */
 function renderStats(){
@@ -354,7 +376,7 @@ function refresh(){
   if(S.tab==='review'&&!S.rv)renderReview();
   if(S.tab==='backup')$('#where').textContent=S.loaded?(storeKind()):'';
 }
-const storeKind=()=>'Your lexicon is saved on this iPad only, and the app works without internet. Download a backup now and then (it can go to Files or iCloud Drive), so nothing is lost if the iPad is reset.';
+const storeKind=()=>NATIVE?'Your lexicon is saved on this iPad, in the app\'s own folder (Files, On My iPad, Vocabula, lexicon.json), and the app works without internet. Save a backup now and then, so nothing is lost if the iPad is reset.':'Your lexicon is saved on this iPad only, and the app works without internet. Download a backup now and then (it can go to Files or iCloud Drive), so nothing is lost if the iPad is reset.';
 
 /* ---------- log ---------- */
 function initLog(){
@@ -625,7 +647,7 @@ const jsonText=()=>JSON.stringify({app:'latin-vocabulary-log',version:1,exported
 async function importFile(file){
   try{
     const d=JSON.parse(await file.text());
-    const ws=Array.isArray(d)?d:d.words;if(!Array.isArray(ws))throw 0;
+    const ws=Array.isArray(d)?d:Array.isArray(d.words)?d.words:d.words&&typeof d.words==='object'?Object.keys(d.words).map(k=>d.words[k]):null;if(!ws)throw 0;
     let n=0;
     for(const x of ws){
       if(!x||typeof x!=='object'||!x.lemma)continue;
@@ -692,8 +714,8 @@ setTab(location.hash.slice(1)||'log');
 (async()=>{
   setStatus('');
   startWorker();
-  const store=idbStore();storeReady(store);await store.start();
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const store=NATIVE?nativeStore():idbStore();storeReady(store);await store.start();
+  if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
 </script>

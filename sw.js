@@ -1,5 +1,5 @@
 /* Keeps Liber Vocabulorum working offline. Bump VERSION when files change. */
-var VERSION = 'lv-1';
+var VERSION = 'lv-2';
 var FILES = ['./', 'index.html', 'words.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'data/DICTLINE.GEN', 'data/DICTLINE.SUP', 'data/INFLECTS.LAT', 'data/UNIQUES.LAT'];
 self.addEventListener('install', function (e) {
