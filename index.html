@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Vocabula">
+<meta name="theme-color" content="#9b2226">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Latin vocabulary log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d1716;--mute:#6b605d;--line:#e8dfdb;--soft:#f8f2ef;--red:#9b2226;--redk:#7c191c;--gold:#e3a72f;--goldk:#8a5c00;--hi:#fbe7b8;--dang:#9b2226;--bar:#9b2226;--big:#9b2226}
+@media(prefers-color-scheme:dark){:root{--bg:#141011;--ink:#f2ebe7;--mute:#ab9f9b;--line:#33292a;--soft:#1f191a;--red:#701719;--redk:#5a1112;--goldk:#ebba52;--hi:#4a3714;--dang:#ff9b9b;--bar:#e3a72f;--big:#e3a72f}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+.la{font-family:"Gentium Book Plus",Georgia,serif}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--red);color:#fff;padding-top:36px;padding-top:clamp(20px,3vw,36px)}
+.hin,main{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font:700 50px/1.05 Cinzel,Georgia,serif;font:700 clamp(32px,5vw,50px)/1.05 Cinzel,Georgia,serif;margin:0;letter-spacing:.02em}
+.sub{margin:6px 0 0;opacity:.85;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.stat b{display:block;font:600 38px/1 Inter,sans-serif;font:600 clamp(26px,3.4vw,38px)/1 Inter,sans-serif}
+.stat span{font-size:13px;opacity:.85}
+.stat.due b{color:var(--gold)}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;font:600 16px Inter,sans-serif;padding:12px 18px;min-height:48px;border-radius:12px 12px 0 0;cursor:pointer;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+nav button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+main{padding-block:24px 64px}
+section[hidden]{display:none}
+h2{font:700 28px/1.15 Inter,sans-serif;font:700 clamp(22px,2.6vw,28px)/1.15 Inter,sans-serif;margin:0 0 12px}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:22px 0 8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:740px){.grid2{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.lexg{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
+.panel{background:var(--soft);border-radius:18px;padding:24px;padding:clamp(16px,2.4vw,24px)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical}
+input.la,textarea.la{font-family:"Gentium Book Plus",Georgia,serif;font-size:19px}
+input.big{font-size:26px;min-height:56px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.gold{background:var(--gold);border-color:var(--gold);color:#241a00}
+button.link{border:0;background:none;color:var(--goldk);padding:8px 4px;text-decoration:underline}
+button.danger{color:var(--dang)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.mac{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mac button{min-width:44px;padding:6px 10px;font:400 20px "Gentium Book Plus",Georgia,serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 14px Inter,sans-serif;padding:6px 12px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin:2px 4px 2px 0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.note{background:var(--hi);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.draft{border:2px solid var(--gold);background:var(--bg);border-radius:18px;padding:24px;padding:clamp(16px,2.4vw,24px);margin-top:20px}
+.draft h3{margin-top:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+ul.list{list-style:none;margin:0;padding:0}
+.enc{padding:14px 0;border-bottom:1px solid var(--line)}
+.enc .s{font-size:19px;margin:2px 0}
+.enc .s b{background:var(--hi);border-radius:4px;padding:0 3px}
+.meta{font-size:14px;color:var(--mute)}
+.wrow{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 6px;font-weight:400;min-height:60px}
+.wrow[aria-current=true]{background:var(--soft);border-radius:10px}
+.wrow .lem{font:700 20px "Gentium Book Plus",Georgia,serif}
+.wrow .g{flex:1}
+.wrow .n{font:600 15px Inter,sans-serif;color:var(--goldk);flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input{flex:1 1 200px}.tools select{flex:0 1 170px}
+.hw{font:700 48px/1.05 "Gentium Book Plus",Georgia,serif;font:700 clamp(34px,5vw,48px)/1.05 "Gentium Book Plus",Georgia,serif;margin:0}
+.pp{font-size:21px;margin:6px 0 0}
+.gl{font-size:20px;margin:8px 0 0}
+.kv{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:15px}
+.kv b{color:var(--goldk)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+td.la{font-size:18px}
+td.seen{background:var(--hi);font-weight:700}
+.ptab{margin-top:14px}
+.ptab caption{text-align:start;font-weight:600;padding:6px 0}
+.empty{padding:28px 0;text-align:center}
+.empty .big{font:700 40px/1.1 "Gentium Book Plus",Georgia,serif;font:700 clamp(28px,4vw,40px)/1.1 "Gentium Book Plus",Georgia,serif;color:var(--big)}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:740px){.gwrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.tb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;width:100%;text-align:start;border:0;border-radius:8px;background:none;padding:6px 8px;font-weight:400;min-height:44px}
+.tb[aria-current=true]{background:var(--soft)}
+.tb .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.tb .bar i{display:block;height:100%;background:var(--bar)}
+.tb .c{text-align:end;font-weight:600;font-size:14px}
+.card{max-width:640px;margin:8px auto 0;background:var(--soft);border-radius:22px;padding:40px;padding:clamp(22px,4vw,40px);text-align:center;min-height:320px;display:flex;flex-direction:column;justify-content:center}
+.card .front{font:700 64px/1.05 "Gentium Book Plus",Georgia,serif;font:700 clamp(40px,7vw,64px)/1.05 "Gentium Book Plus",Georgia,serif}
+.card .ans{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:640px;margin:14px auto 0}
+.rate button{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rate small{font-weight:400;font-size:13px;color:var(--mute)}
+.status{font-size:14px;margin:0 0 14px;color:var(--mute)}
+.status:empty{display:none}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.back{margin-bottom:10px}
+@media(min-width:740px){.back{display:none}}
+@media(max-width:739px){.lexg.open #lexlist{display:none}.lexg:not(.open) #lexdetail{display:none}}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.bk p{margin:6px 0}
+.acts>*,.mac>*,.chips>*,.tools>*,.kv>*,.stats>*{margin:0 8px 8px 0}
+.acts,.mac,.chips,.tools,.kv,.stats{gap:0!important}
+nav button{margin-right:4px}.wrow .g{margin-right:12px}.top>*{margin:0 24px 12px 0}
+@supports (inset:0){.acts>*,.mac>*,.chips>*,.tools>*,.kv>*,.stats>*,.top>*{margin:0}.acts,.mac,.chips,.tools,.kv{gap:8px!important}.stats{gap:8px 28px!important}nav button,.wrow .g{margin-right:0}}
+.hint{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hin">
+    <div class="top">
+      <div>
+        <h1>Liber Vocabulorum</h1>
+        <p class="sub">Your Latin vocabulary log for Lingua Latina per se Illustrata</p>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><b id="s-w">0</b><span>words</span></div>
+        <div class="stat"><b id="s-f">0</b><span>forms met</span></div>
+        <div class="stat"><b id="s-e">0</b><span>encounters</span></div>
+        <div class="stat due"><b id="s-d">0</b><span>to review</span></div>
+      </div>
+    </div>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="t-log" data-tab="log" aria-selected="true">Log</button>
+      <button role="tab" id="t-lexicon" data-tab="lexicon" aria-selected="false">Lexicon</button>
+      <button role="tab" id="t-grammar" data-tab="grammar" aria-selected="false">Grammar</button>
+      <button role="tab" id="t-review" data-tab="review" aria-selected="false">Review</button>
+      <button role="tab" id="t-backup" data-tab="backup" aria-selected="false">Backup</button>
+    </nav>
+  </div>
+</header>
+
+<main class="band">
+  <p class="status" id="status" role="status">Opening your lexicon…</p>
+
+  <section id="p-log" role="tabpanel" aria-labelledby="t-log">
+    <div class="grid2">
+      <div>
+        <div class="panel">
+          <h2>Log a word you met</h2>
+          <form id="addf" autocomplete="off">
+            <label for="f-form">Word as it appeared</label>
+            <input id="f-form" class="la big" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ambulat">
+            <div class="mac" id="mac" aria-label="Insert a long vowel"></div>
+            <div class="two">
+              <div><label for="f-ch">Chapter</label><select id="f-ch"></select></div>
+              <div><label for="f-ref">Line or page</label><input id="f-ref" placeholder="line 42"></div>
+            </div>
+            <label for="f-sent">Sentence it was in (helps the parse)</label>
+            <textarea id="f-sent" class="la" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Iūlius in vīllā magnā habitat."></textarea>
+            <div class="acts">
+              <button type="submit" class="pri" id="b-parse" disabled>Look it up</button>
+              <button type="button" id="b-manual" data-act="manual">Enter by hand</button>
+            </div>
+            <p class="small mute" id="parsehint">Loading the Latin dictionary…</p>
+          </form>
+        </div>
+        <div id="draft"></div>
+      </div>
+      <div>
+        <h2>Recent encounters</h2>
+        <ul class="list" id="recent"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-lexicon" role="tabpanel" aria-labelledby="t-lexicon" hidden>
+    <div class="grid2 lexg" id="lexg">
+      <div id="lexlist">
+        <div class="tools">
+          <input id="q" type="search" placeholder="Search Latin or English" aria-label="Search your lexicon">
+          <select id="sort" aria-label="Sort">
+            <option value="recent">Recently met</option>
+            <option value="alpha">A to Z</option>
+            <option value="seen">Most met</option>
+            <option value="chapter">By chapter</option>
+          </select>
+        </div>
+        <div class="chips" id="posf" style="margin-bottom:10px"></div>
+        <ul class="list" id="words"></ul>
+      </div>
+      <div id="lexdetail"></div>
+    </div>
+  </section>
+
+  <section id="p-grammar" role="tabpanel" aria-labelledby="t-grammar" hidden>
+    <div class="gwrap">
+      <div>
+        <h2>Grammar you have met</h2>
+        <p class="mute small" style="margin-top:-6px">Each bar counts the encounters you logged that show this feature.</p>
+        <div id="topics"></div>
+      </div>
+      <div id="topic"></div>
+    </div>
+  </section>
+
+  <section id="p-review" role="tabpanel" aria-labelledby="t-review" hidden>
+    <div id="review"></div>
+  </section>
+
+  <section id="p-backup" role="tabpanel" aria-labelledby="t-backup" hidden>
+    <h2>Backup and export</h2>
+    <p id="where" class="mute"></p>
+    <div class="bk">
+      <div class="panel">
+        <h3 style="margin-top:0">Anki deck</h3>
+        <p>A tab-separated file with the dictionary entry on the front and the meaning on the back. In Anki, use File, then Import.</p>
+        <div class="acts"><button class="pri" data-act="anki-dl">Download for Anki</button><button data-act="anki-copy">Copy</button></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Full backup</h3>
+        <p>Everything you have logged, including forms, sentences, review progress and grammar notes, as one JSON file.</p>
+        <div class="acts"><button class="pri" data-act="json-dl">Download backup</button><button data-act="json-copy">Copy</button></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Restore a backup</h3>
+        <p>Words in the file are added, and words with the same id are replaced.</p>
+        <label for="imp">Backup file</label>
+        <input id="imp" type="file" accept=".json,application/json">
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/j/g,'i').replace(/v/g,'u').trim();
+const cl=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dstr(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const roman=n=>{let r='';for(const[v,s]of[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=s;n-=v}return r};
+const fmtDate=ts=>new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const str=(v,max=300)=>String(v==null?'':v).slice(0,max);
+
+const FR=['Imperium Romanum','Familia Romana','Puer improbus','Dominus et servi','Villa et hortus','Via Latina','Puella et rosa','Taberna Romana','Pastor et oves','Bestiae et homines','Corpus humanum','Miles Romanus','Annus et menses','Novus dies','Magister et discipuli','Tempestas','Numeri difficiles','Litterae Latinae','Maritus et uxor','Parentes','Pugna discipulorum','Cave canem','Epistula magistri','Puer aegrotus','Theseus et Minotaurus','Daedalus et Icarus','Res rusticae','Pericula maris','Navigare necesse est','Convivium','Inter pocula','Classis Romana','Exercitus Romanus','De arte poetica','Ars grammatica'];
+const chLabel=v=>{if(!v)return'';if(v==='other')return'Other reading';const n=+v.slice(1);return `Cap. ${roman(n)}`+(n<=35?` · ${FR[n-1]}`:' · Roma Aeterna')};
+const chNum=v=>v&&v[0]==='C'?+v.slice(1):999;
+
+const TOPICS=[
+ ['Cases',[['nom','Nominative'],['gen','Genitive'],['dat','Dative'],['acc','Accusative'],['abl','Ablative'],['voc','Vocative'],['loc','Locative']]],
+ ['Declensions',[['decl1','1st declension'],['decl2','2nd declension'],['decl3','3rd declension'],['decl4','4th declension'],['decl5','5th declension']]],
+ ['Conjugations',[['conj1','1st conjugation'],['conj2','2nd conjugation'],['conj3','3rd conjugation'],['conj3io','3rd -iō conjugation'],['conj4','4th conjugation'],['irreg','Irregular verbs']]],
+ ['Tenses',[['pres','Present'],['impf','Imperfect'],['fut','Future'],['perf','Perfect'],['plup','Pluperfect'],['futp','Future perfect']]],
+ ['Mood and voice',[['ind','Indicative'],['subj','Subjunctive'],['imp','Imperative'],['inf','Infinitive'],['act','Active'],['pass','Passive'],['dep','Deponent']]],
+ ['Verbal nouns and adjectives',[['ptc','Participles'],['ger','Gerund'],['gdv','Gerundive'],['sup','Supine']]],
+ ['Adjectives, pronouns, adverbs',[['comp','Comparative'],['supl','Superlative'],['pron','Pronouns'],['adv','Adverbs']]],
+ ['Constructions',[['ablabs','Ablative absolute'],['indst','Indirect statement'],['indq','Indirect question'],['purp','Purpose clause'],['result','Result clause'],['cum','Cum clause'],['cond','Conditionals'],['rel','Relative clause'],['prep','Prepositional phrase']]]
+];
+const TOPIC={};TOPICS.forEach(([g,l])=>l.forEach(([k,n])=>{TOPIC[k]={n,g}}));
+const POS=['noun','verb','adjective','pronoun','adverb','preposition','conjunction','numeral','interjection','other'];
+const NEW_PER_DAY=10;
+
+const S={words:new Map(),notes:{},tab:'log',sel:null,editing:false,topic:'abl',draft:null,pos:'all',rv:null,mode:'meaning',loaded:false};
+let sample=null,downloads=null,storeReady,lastField=null;
+const storeP=new Promise(r=>storeReady=r);
+
+/* ---------- storage: IndexedDB, kept on this device ---------- */
+function idbStore(){
+  const dbp=new Promise((res,rej)=>{const r=indexedDB.open('liber-vocabulorum',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('words',{keyPath:'id'});d.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const tx=(name,mode,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction(name,mode),req=fn(t.objectStore(name));t.oncomplete=()=>res(req&&req.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+  const fail=e=>{toast('Could not save on this iPad.');throw e};
+  return{
+    async start(){
+      try{const ws=await tx('words','readonly',s=>s.getAll());(ws||[]).forEach(w=>S.words.set(w.id,w));S.notes=(await tx('meta','readonly',s=>s.get('notes')))||{};setStatus('')}
+      catch(e){setStatus('Saved words could not be opened on this iPad.')}
+      S.loaded=true;refresh();renderTopic(true);
+      try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+    },
+    save(w){return tx('words','readwrite',s=>s.put(cl(w))).catch(fail)},
+    del(id){return tx('words','readwrite',s=>s.delete(id)).catch(fail)},
+    saveNotes(){return tx('meta','readwrite',s=>s.put(cl(S.notes),'notes')).catch(fail)}
+  };
+}
+/* ---------- the dictionary runs in a background worker ---------- */
+let worker=null,wid=0,dictReady=false;const wcb={};
+function startWorker(){
+  try{worker=new Worker('words.js')}catch(e){$('#parsehint').textContent='The dictionary could not start, so enter words by hand.';return}
+  worker.onmessage=ev=>{
+    const m=ev.data;
+    if(m.type==='ready'){dictReady=true;$('#b-parse').disabled=false;$('#parsehint').textContent=`Look it up fills in the dictionary form, meaning and grammar from Whitaker's Words (${m.entries.toLocaleString()} entries). You check it before saving.`;if(S.tab==='lexicon'&&!S.editing)renderDetail();return}
+    if(m.type==='error'){$('#parsehint').textContent='The dictionary could not load. You can still enter words by hand.';return}
+    const cb=wcb[m.id];delete wcb[m.id];if(cb){if(m.error)cb[1](new Error(m.error));else cb[0](m.result)}
+  };
+}
+const ask=msg=>new Promise((res,rej)=>{const id=++wid;wcb[id]=[res,rej];worker.postMessage(Object.assign({id},msg))});
+async function saveWord(w){S.words.set(w.id,w);refresh();const s=await storeP;return s.save(w)}
+async function delWord(id){S.words.delete(id);if(S.sel===id)S.sel=null;refresh();const s=await storeP;return s.del(id)}
+
+/* ---------- helpers ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
+function setStatus(m){$('#status').textContent=m}
+const allEnc=()=>[...S.words.values()].flatMap(w=>(w.enc||[]).map(e=>({...e,w})));
+const seen=w=>w.seen||(w.enc||[]).length;
+const firstEnc=w=>(w.enc||[]).reduce((a,e)=>!a||e.at<a.at?e:a,null);
+const isDue=w=>w.srs&&w.srs.due<=today();
+function findWord(lemma,pos){const n=norm(lemma);return[...S.words.values()].find(w=>norm(w.lemma)===n&&(!pos||!w.pos||w.pos===pos))}
+function hlSentence(sent,form){const f=norm(form);return String(sent||'').split(/(\p{L}+)/u).map(t=>/\p{L}/u.test(t)&&norm(t)===f?`<b>${esc(t)}</b>`:esc(t)).join('')}
+function tagsHtml(tags){return(tags||[]).filter(k=>TOPIC[k]).map(k=>`<span class="tag">${esc(TOPIC[k].n)}</span>`).join('')}
+async function saveFile(name,data,mime){
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  catch(e){copy(data)}
+}
+async function copy(data){try{await navigator.clipboard.writeText(data);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}}
+
+/* ---------- header + tabs ---------- */
+function renderStats(){
+  const ws=[...S.words.values()];
+  $('#s-w').textContent=ws.length;
+  $('#s-f').textContent=ws.reduce((a,w)=>a+(w.forms||[]).length,0);
+  $('#s-e').textContent=ws.reduce((a,w)=>a+seen(w),0);
+  $('#s-d').textContent=ws.filter(isDue).length+Math.min(newAvail(),ws.filter(w=>!w.srs).length);
+}
+function newAvail(){const t=today();return Math.max(0,NEW_PER_DAY-[...S.words.values()].filter(w=>w.srs&&w.srs.first===t).length)}
+function setTab(t,push){
+  if(!['log','lexicon','grammar','review','backup'].includes(t))t='log';
+  S.tab=t;
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.tab===t);
+  for(const s of document.querySelectorAll('main section'))s.hidden=s.id!=='p-'+t;
+  if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  refresh();
+}
+function refresh(){
+  renderStats();
+  if(S.tab==='log')renderRecent();
+  if(S.tab==='lexicon'){renderWords();if(!S.editing)renderDetail()}
+  if(S.tab==='grammar'){renderTopics();renderTopic(true)}
+  if(S.tab==='review'&&!S.rv)renderReview();
+  if(S.tab==='backup')$('#where').textContent=S.loaded?(storeKind()):'';
+}
+const storeKind=()=>'Your lexicon is saved on this iPad only, and the app works without internet. Download a backup now and then (it can go to Files or iCloud Drive), so nothing is lost if the iPad is reset.';
+
+/* ---------- log ---------- */
+function initLog(){
+  $('#mac').innerHTML=['ā','ē','ī','ō','ū','ȳ','Ā','Ē','Ī','Ō','Ū'].map(c=>`<button type="button" data-ins="${c}" aria-label="Insert ${c}">${c}</button>`).join('');
+  $('#f-ch').innerHTML='<option value="">Choose…</option><optgroup label="Familia Romana">'+FR.map((_,i)=>`<option value="C${i+1}">${esc(chLabel('C'+(i+1)))}</option>`).join('')+'</optgroup><optgroup label="Roma Aeterna">'+Array.from({length:21},(_,i)=>`<option value="C${i+36}">${esc(chLabel('C'+(i+36)))}</option>`).join('')+'</optgroup><option value="other">Other reading</option>';
+  try{const c=localStorage.getItem('latinlog.ch');if(c)$('#f-ch').value=c}catch(e){}
+}
+function renderRecent(){
+  const es=allEnc().sort((a,b)=>b.at-a.at).slice(0,25);
+  if(!es.length){$('#recent').innerHTML=S.loaded?`<li class="empty"><div class="big">Salvē!</div><p>Nothing logged yet. Start with a word from Capitulum I, such as <span class="la">Rōma</span> or <span class="la">est</span>.</p></li>`:'';return}
+  $('#recent').innerHTML=es.map(e=>`<li class="enc">
+    <div><button class="link la" style="font-size:20px;font-weight:700;padding:0" data-open="${esc(e.w.id)}">${esc(e.f)}</button> <span class="mute">from</span> <span class="la">${esc(e.w.lemma)}</span> <span class="mute">· ${esc(e.w.gloss)}</span></div>
+    ${e.sent?`<p class="s la">${hlSentence(e.sent,e.f)}</p>`:''}
+    <div class="meta">${esc(e.parse)}${e.parse?' · ':''}${esc(chLabel(e.ch))}${e.ref?', '+esc(e.ref):''} · ${fmtDate(e.at)}</div></li>`).join('');
+}
+async function doParse(){
+  const form=$('#f-form').value.trim();
+  if(!form){toast('Type the word you met first');$('#f-form').focus();return}
+  if(!dictReady){toast('The dictionary is still loading');return}
+  const b=$('#b-parse');b.disabled=true;b.textContent='Looking up…';
+  try{
+    const c=await ask({op:'lookup',word:form});
+    if(!c.length){toast('Not in the dictionary. Enter it by hand.');manual();return}
+    S.cands=[];c.forEach(x=>x.parses.forEach(p=>S.cands.push(Object.assign({},x,{parse:p.text,tags:p.tags}))));
+    S.cands=S.cands.slice(0,12);applyCand(0,form);
+  }catch(e){toast('The lookup failed. You can enter it by hand.')}
+  finally{b.disabled=false;b.textContent='Look it up'}
+}
+function applyCand(i,form){
+  const x=S.cands[i];S.ci=i;
+  S.draft={form:form||S.draft.form,lemma:x.lemma,pp:x.pp,pos:POS.includes(x.pos)?x.pos:'other',group:x.group,gender:x.gender,gloss:x.gloss,parse:x.parse,alts:[],tags:x.tags.slice(),note:x.enclitic?`Ends in the enclitic -${x.enclitic} (“and”, a question, or “or”).`:'',sig:x.sig,mean:x.mean};
+  renderDraft();
+}
+function manual(){const form=$('#f-form').value.trim();S.cands=null;S.draft={form,lemma:'',pp:'',pos:'noun',group:'',gender:'',gloss:'',parse:'',alts:[],tags:[],note:''};renderDraft();const dl=$('#d-lemma');if(dl)dl.focus()}
+function renderDraft(){
+  const d=S.draft,el=$('#draft');
+  if(!d){el.innerHTML='';return}
+  const ex=d.lemma&&findWord(d.lemma,d.pos);
+  el.innerHTML=`<div class="draft">
+    <h3>Check before saving</h3>
+    ${S.cands&&S.cands.length>1?`<p class="small mute" style="margin:0 0 6px">This spelling has more than one reading. Pick the one that fits the sentence:</p><div class="chips">${S.cands.map((c,i)=>`<button type="button" class="chip la" data-cand="${i}" aria-pressed="${S.ci===i}">${esc(c.lemma)} · ${esc(c.parse)}</button>`).join('')}</div>`:''}
+    ${ex?`<p class="note">Already in your lexicon as <b class="la">${esc(ex.lemma)}</b>. This encounter will be added to it (met ${seen(ex)} time${seen(ex)===1?'':'s'} so far).</p>`:''}
+    <div class="grid3">
+      <div><label for="d-form">Form</label><input id="d-form" class="la" value="${esc(d.form)}"></div>
+      <div><label for="d-lemma">Dictionary form</label><input id="d-lemma" class="la" value="${esc(d.lemma)}"></div>
+    </div>
+    <label for="d-pp">Dictionary entry (principal parts)</label><input id="d-pp" class="la" value="${esc(d.pp)}" placeholder="amō, amāre, amāvī, amātum">
+    <div class="grid3">
+      <div><label for="d-pos">Part of speech</label><select id="d-pos">${POS.map(p=>`<option${p===d.pos?' selected':''}>${p}</option>`).join('')}</select></div>
+      <div><label for="d-group">Declension or conjugation</label><input id="d-group" value="${esc(d.group)}"></div>
+      <div><label for="d-gender">Gender</label><select id="d-gender">${['','m','f','n','m/f'].map(g=>`<option value="${g}"${g===d.gender?' selected':''}>${g||'—'}</option>`).join('')}</select></div>
+    </div>
+    <label for="d-gloss">Meaning</label><input id="d-gloss" value="${esc(d.gloss)}">
+    ${d.mean&&d.mean!==d.gloss?`<p class="hint">Full entry: ${esc(d.mean)}</p>`:''}
+    <label for="d-parse">Grammar of this form</label><input id="d-parse" value="${esc(d.parse)}" placeholder="present active indicative, 3rd person singular">
+    ${d.alts.length?`<p class="small mute">Could also be: ${d.alts.map(esc).join('; ')}</p>`:''}
+    ${d.note?`<p class="note">${esc(d.note)}</p>`:''}
+    <label>Grammar topics</label>
+    <details${d.tags.length?'':' open'}><summary class="small">${d.tags.length?d.tags.map(k=>esc(TOPIC[k].n)).join(', '):'Choose topics'}</summary>
+    ${TOPICS.map(([g,l])=>`<p class="small mute" style="margin:10px 0 4px">${esc(g)}</p><div class="chips">${l.map(([k,n])=>`<button type="button" class="chip" data-tag="${k}" aria-pressed="${d.tags.includes(k)}">${esc(n)}</button>`).join('')}</div>`).join('')}
+    </details>
+    <div class="acts"><button class="pri" data-act="save-draft">Save encounter</button><button data-act="discard">Discard</button></div>
+  </div>`;
+}
+function readDraft(){const v=id=>$('#'+id).value.trim();return{...S.draft,form:v('d-form'),lemma:v('d-lemma'),pp:v('d-pp'),pos:v('d-pos'),group:v('d-group'),gender:v('d-gender'),gloss:v('d-gloss'),parse:v('d-parse')}}
+function saveDraft(){
+  const d=readDraft();
+  if(!d.form||!d.lemma){toast('Add the form and its dictionary form');return}
+  const ex=findWord(d.lemma,d.pos);
+  const w=ex?cl(ex):{id:nid(),sig:d.sig||'',lemma:d.lemma,pp:d.pp,pos:d.pos,group:d.group,gender:d.gender,gloss:d.gloss,forms:[],enc:[],seen:0,srs:null,paradigm:null,created:Date.now()};
+  if(ex)for(const k of['pp','group','gender','gloss','sig'])if(!w[k]&&d[k])w[k]=d[k];
+  w.forms=w.forms||[];w.enc=w.enc||[];
+  let f=w.forms.find(x=>norm(x.f)===norm(d.form)&&norm(x.parse)===norm(d.parse));
+  if(f){f.n=(f.n||1)+1;f.tags=[...new Set([...(f.tags||[]),...d.tags])]}else w.forms.push({f:d.form,parse:d.parse,tags:d.tags,n:1});
+  w.enc.push({id:nid(),f:d.form,parse:d.parse,tags:d.tags,ch:$('#f-ch').value,ref:$('#f-ref').value.trim(),sent:$('#f-sent').value.trim(),note:d.note,at:Date.now()});
+  if(w.enc.length>300)w.enc=w.enc.slice(-300);
+  w.seen=(w.seen||w.enc.length-1)+1;w.updated=Date.now();
+  saveWord(w).catch(()=>{});
+  S.draft=null;renderDraft();
+  $('#f-form').value='';$('#f-ref').value='';
+  for(const id of['f-form','f-ref'])$('#'+id).dispatchEvent(new Event('input',{bubbles:true}));
+  $('#f-form').focus();
+  toast(`Logged ${d.form} under ${w.lemma}`);
+}
+
+/* ---------- lexicon ---------- */
+function renderPosFilter(){
+  const used=new Set([...S.words.values()].map(w=>w.pos));
+  const ps=['all',...POS.filter(p=>used.has(p))];
+  $('#posf').innerHTML=ps.map(p=>`<button class="chip" data-pos="${p}" aria-pressed="${S.pos===p}">${p==='all'?'All':p[0].toUpperCase()+p.slice(1)+'s'}</button>`).join('');
+}
+function filtered(){
+  const q=norm($('#q').value);let ws=[...S.words.values()];
+  if(S.pos!=='all')ws=ws.filter(w=>w.pos===S.pos);
+  if(q)ws=ws.filter(w=>norm(w.lemma).includes(q)||norm(w.pp).includes(q)||norm(w.gloss).includes(q)||(w.forms||[]).some(f=>norm(f.f).includes(q)));
+  const s=$('#sort').value,last=w=>Math.max(0,...(w.enc||[]).map(e=>e.at));
+  ws.sort(s==='alpha'?(a,b)=>norm(a.lemma).localeCompare(norm(b.lemma)):s==='seen'?(a,b)=>seen(b)-seen(a):s==='chapter'?(a,b)=>chNum((firstEnc(a)||{}).ch)-chNum((firstEnc(b)||{}).ch)||norm(a.lemma).localeCompare(norm(b.lemma)):(a,b)=>last(b)-last(a));
+  return ws;
+}
+function renderWords(){
+  renderPosFilter();
+  const ws=filtered();
+  $('#lexg').classList.toggle('open',!!S.sel);
+  if(!ws.length){$('#words').innerHTML=`<li class="empty"><p class="mute">${S.words.size?'No words match.':S.loaded?'Words you log will appear here.':''}</p></li>`;return}
+  $('#words').innerHTML=ws.map(w=>`<li><button class="wrow" data-open="${esc(w.id)}" aria-current="${S.sel===w.id}">
+    <span class="g"><span class="lem">${esc(w.lemma)}</span> <span class="mute small">${esc(w.pos)}</span><br><span class="small">${esc(w.gloss)}</span></span>
+    <span class="n" title="Times met">×${seen(w)}</span></button></li>`).join('');
+}
+function renderDetail(){
+  const el=$('#lexdetail'),w=S.words.get(S.sel);
+  if(!w){el.innerHTML=S.words.size?`<div class="panel empty"><p class="mute">Choose a word to see its forms, sentences and full table.</p></div>`:'';return}
+  const fe=firstEnc(w),seenSet=new Set((w.forms||[]).map(f=>norm(f.f)));
+  const enc=[...(w.enc||[])].sort((a,b)=>b.at-a.at);
+  el.innerHTML=`<button class="back" data-act="back">← All words</button>
+  <div class="panel">
+    <p class="hw">${esc(w.lemma)}</p>
+    <p class="pp la">${esc(w.pp)}</p>
+    <p class="gl">${esc(w.gloss)}</p>
+    <div class="kv"><span>${esc(w.pos)}${w.group?' · '+esc(w.group):''}${w.gender?' · '+esc(w.gender):''}</span>
+      <span>Met <b>${seen(w)}</b> time${seen(w)===1?'':'s'}</span>
+      ${fe?`<span>First in <b>${esc(chLabel(fe.ch)||'—')}</b></span>`:''}
+      <span>${w.srs?`Next review ${esc(w.srs.due)}`:'Not reviewed yet'}</span></div>
+    <div class="acts"><button data-act="edit">Edit</button><button class="danger" data-act="del-word" id="delw">Delete word</button></div>
+  </div>
+  <div id="editbox"></div>
+  <h3>Forms you have met</h3>
+  <div class="scroll"><table><thead><tr><th>Form</th><th>Grammar</th><th>Times</th></tr></thead><tbody>
+  ${(w.forms||[]).map(f=>`<tr><td class="la">${esc(f.f)}</td><td>${esc(f.parse)}<div>${tagsHtml(f.tags)}</div></td><td>${f.n||1}</td></tr>`).join('')||'<tr><td colspan="3" class="mute">None yet</td></tr>'}
+  </tbody></table></div>
+  <h3>Full table</h3>
+  ${w.paradigm?paradigmHtml(w.paradigm,seenSet)+`<button class="link" data-act="paradigm">Rebuild table</button>`:['noun','verb','adjective','pronoun','numeral'].includes(w.pos)?`<p class="mute small">See every form of this word, with the ones you have met highlighted.</p><button class="gold" data-act="paradigm" ${dictReady?'':'disabled'}>Show full table</button>`:`<p class="mute small">This kind of word does not inflect.</p>`}
+  <h3>Where you met it</h3>
+  <ul class="list">${enc.map(e=>`<li class="enc">${e.sent?`<p class="s la">${hlSentence(e.sent,e.f)}</p>`:`<p class="s la"><b>${esc(e.f)}</b></p>`}
+    <div class="meta">${esc(e.parse)}${e.parse?' · ':''}${esc(chLabel(e.ch))}${e.ref?', '+esc(e.ref):''} · ${fmtDate(e.at)} <button class="link small" data-delenc="${esc(e.id)}">Remove</button></div>
+    ${e.note?`<p class="small mute" style="margin:4px 0 0">${esc(e.note)}</p>`:''}</li>`).join('')}</ul>`;
+}
+function paradigmHtml(p,seenSet){
+  return(p.tables||[]).map(t=>`<div class="scroll ptab"><table><caption>${esc(t.name)}</caption><thead><tr><th></th>${(t.cols||[]).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>
+  ${(t.rows||[]).map(r=>`<tr><th>${esc(r.label)}</th>${(r.cells||[]).map(c=>{const hit=String(c).split(/[\/,;]| or /).some(x=>x.trim()&&seenSet.has(norm(x)));return `<td class="la${hit?' seen':''}">${esc(c)}</td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div>`).join('')+`<p class="small mute">Highlighted forms are ones you have met. Tables come from Whitaker's Words and show no long marks.</p>`;
+}
+async function buildParadigm(){
+  const w=S.words.get(S.sel);if(!w)return;
+  if(!dictReady){toast('The dictionary is still loading');return}
+  const b=document.querySelector('[data-act=paradigm]');if(b){b.disabled=true;b.textContent='Building the table…'}
+  try{
+    const r=await ask({op:'tables',ref:-1,sig:w.sig||'',lemma:w.lemma,pos:w.pos});
+    if(!r.tables.length)throw 0;
+    const nw=cl(S.words.get(w.id));nw.paradigm={tables:r.tables,at:Date.now()};
+    saveWord(nw).catch(()=>{});
+  }catch(e){toast('No table could be found for this word.');renderDetail()}
+}
+function renderEdit(){
+  const w=S.words.get(S.sel);if(!w)return;S.editing=true;
+  $('#editbox').innerHTML=`<div class="draft"><h3>Edit word</h3>
+  <div class="grid3"><div><label for="e-lemma">Dictionary form</label><input id="e-lemma" class="la" value="${esc(w.lemma)}"></div>
+  <div><label for="e-pos">Part of speech</label><select id="e-pos">${POS.map(p=>`<option${p===w.pos?' selected':''}>${p}</option>`).join('')}</select></div></div>
+  <label for="e-pp">Dictionary entry</label><input id="e-pp" class="la" value="${esc(w.pp)}">
+  <div class="grid3"><div><label for="e-group">Declension or conjugation</label><input id="e-group" value="${esc(w.group)}"></div>
+  <div><label for="e-gender">Gender</label><select id="e-gender">${['','m','f','n','m/f'].map(g=>`<option value="${g}"${g===w.gender?' selected':''}>${g||'—'}</option>`).join('')}</select></div></div>
+  <label for="e-gloss">Meaning</label><input id="e-gloss" value="${esc(w.gloss)}">
+  <div class="acts"><button class="pri" data-act="save-edit">Save changes</button><button data-act="cancel-edit">Cancel</button></div></div>`;
+  $('#e-gloss').focus();
+}
+function saveEdit(){
+  const w=cl(S.words.get(S.sel));const v=id=>$('#'+id).value.trim();
+  if(!v('e-lemma')){toast('The dictionary form can’t be empty');return}
+  Object.assign(w,{lemma:v('e-lemma'),pos:v('e-pos'),pp:v('e-pp'),group:v('e-group'),gender:v('e-gender'),gloss:v('e-gloss'),updated:Date.now()});
+  S.editing=false;saveWord(w).catch(()=>{});toast('Saved');
+}
+
+/* ---------- grammar ---------- */
+function topicCounts(){const c={};for(const e of allEnc())for(const k of e.tags||[])c[k]=(c[k]||0)+1;return c}
+function renderTopics(){
+  const c=topicCounts(),max=Math.max(1,...Object.values(c));
+  $('#topics').innerHTML=TOPICS.map(([g,l])=>`<h3>${esc(g)}</h3>`+l.map(([k,n])=>`<button class="tb" data-topic="${k}" aria-current="${S.topic===k}"><span>${esc(n)}</span><span class="bar"><i style="width:${(c[k]||0)/max*100}%"></i></span><span class="c">${c[k]||0}</span></button>`).join('')).join('');
+}
+function renderTopic(soft){
+  const el=$('#topic');if(!el||S.tab!=='grammar')return;
+  const k=S.topic,t=TOPIC[k];if(!t)return;
+  const ta=$('#g-notes');
+  if(soft&&ta&&ta.dataset.k===k){if(document.activeElement!==ta&&ta.value!==(S.notes[k]||''))ta.value=S.notes[k]||'';renderExamples();return}
+  el.innerHTML=`<div class="panel"><h2>${esc(t.n)}</h2><p class="mute small" style="margin-top:-6px">${esc(t.g)}</p>
+  <label for="g-notes">Your notes</label>
+  <textarea id="g-notes" class="la" rows="6" data-k="${k}" placeholder="Endings, rules and reminders in your own words"></textarea>
+  <p class="small mute" id="g-saved" aria-live="polite"></p></div>
+  <h3>Examples you have met</h3><ul class="list" id="g-ex"></ul>`;
+  $('#g-notes').value=S.notes[k]||'';
+  renderExamples();
+}
+function renderExamples(){
+  const k=S.topic,es=allEnc().filter(e=>(e.tags||[]).includes(k)).sort((a,b)=>chNum(a.ch)-chNum(b.ch)||a.at-b.at).slice(0,60);
+  $('#g-ex').innerHTML=es.map(e=>`<li class="enc">${e.sent?`<p class="s la">${hlSentence(e.sent,e.f)}</p>`:''}<div class="meta"><span class="la">${esc(e.f)}</span> (${esc(e.w.lemma)}) · ${esc(e.parse)} · ${esc(chLabel(e.ch))}</div></li>`).join('')||`<li class="mute small" style="padding:10px 0">No examples yet. When you log a word, its grammar topics are added here.</li>`;
+}
+let noteT;
+function noteInput(ta){
+  const k=ta.dataset.k;S.notes[k]=ta.value;$('#g-saved').textContent='Saving…';
+  clearTimeout(noteT);noteT=setTimeout(async()=>{try{(await storeP).saveNotes();$('#g-saved').textContent='Saved'}catch(e){$('#g-saved').textContent='Not saved'}},800);
+}
+
+/* ---------- review ---------- */
+function sched(s,r){
+  s=s?{...s}:{ivl:0,ease:2.5,reps:0,lapses:0,first:today()};
+  if(r===0){s.lapses++;s.reps=0;s.ivl=0;s.ease=Math.max(1.3,s.ease-.2)}
+  else{
+    if(r===1){s.ivl=Math.max(1,s.ivl*1.2);s.ease=Math.max(1.3,s.ease-.15)}
+    else if(r===2)s.ivl=s.reps===0?1:s.reps===1?3:s.ivl*s.ease;
+    else{s.ivl=s.reps===0?4:Math.max(4,s.ivl*s.ease*1.3);s.ease+=.15}
+    s.reps++;
+  }
+  s.ivl=Math.round(s.ivl*10)/10;s.due=r===0?today():addDays(Math.max(1,Math.round(s.ivl)));s.last=today();
+  return s;
+}
+const ivlLabel=s=>s.due===today()?'today':(d=>d===1?'1 day':d<31?d+' days':Math.round(d/30)+' mo')(Math.round(s.ivl)||1);
+function renderReview(){
+  const ws=[...S.words.values()],due=ws.filter(isDue).length,nw=Math.min(newAvail(),ws.filter(w=>!w.srs).length);
+  const withForms=ws.filter(w=>(w.forms||[]).some(f=>f.parse)).length;
+  $('#review').innerHTML=`<div class="card">
+    <p class="mute" style="margin:0">Today</p>
+    <div class="front">${due+nw}</div>
+    <p>${due} due for review · ${nw} new</p>
+    <div class="chips" style="justify-content:center;margin:10px 0 18px">
+      <button class="chip" data-mode="meaning" aria-pressed="${S.mode==='meaning'}">Meaning: Latin to English</button>
+      <button class="chip" data-mode="forms" aria-pressed="${S.mode==='forms'}" ${withForms?'':'disabled'}>Forms: name the grammar</button>
+    </div>
+    <div><button class="pri" data-act="start" ${due+nw?'':'disabled'}>Start review</button></div>
+    ${!ws.length&&S.loaded?'<p class="mute small">Log some words first, then come back here.</p>':''}
+    ${ws.length&&!(due+nw)?'<p class="mute small">All caught up. New words unlock tomorrow.</p>':''}
+  </div>`;
+}
+function startReview(){
+  const ws=[...S.words.values()];
+  const due=ws.filter(isDue).sort((a,b)=>a.srs.due.localeCompare(b.srs.due));
+  const nw=ws.filter(w=>!w.srs).sort((a,b)=>(a.created||0)-(b.created||0)).slice(0,newAvail());
+  S.rv={q:[...due,...nw].map(w=>w.id),i:0,shown:false,again:new Set(),done:0};
+  showCard();
+}
+function showCard(){
+  const rv=S.rv;
+  if(rv.i>=rv.q.length){S.rv=null;$('#review').innerHTML=`<div class="card"><div class="front">Optimē!</div><p>${rv.done} card${rv.done===1?'':'s'} reviewed. Come back tomorrow.</p><div><button data-act="end">Done</button></div></div>`;renderStats();return}
+  const w=S.words.get(rv.q[rv.i]);if(!w){rv.i++;return showCard()}
+  const fs=(w.forms||[]).filter(f=>f.parse);
+  if(rv.f===undefined||rv.fid!==rv.i){rv.fid=rv.i;rv.f=S.mode==='forms'&&fs.length?fs[Math.floor(Math.random()*fs.length)]:null}
+  const f=rv.f,ex=[...(w.enc||[])].reverse().find(e=>e.sent);
+  const front=f?esc(f.f):esc(w.lemma);
+  const ans=`<div class="ans">${f?`<p style="font-size:20px;margin:0"><b>${esc(f.parse)}</b></p><p class="la" style="font-size:20px">of ${esc(w.lemma)}</p>`:''}
+    <p class="la" style="font-size:22px;margin:0">${esc(w.pp)}</p><p style="font-size:20px;margin:6px 0">${esc(w.gloss)}</p>
+    ${ex?`<p class="la mute" style="font-size:18px">${hlSentence(ex.sent,ex.f)}</p>`:''}</div>`;
+  $('#review').innerHTML=`<p class="mute small" style="text-align:center">${rv.i+1} of ${rv.q.length}</p><div class="card">
+    <div class="front">${front}</div><p class="mute">${f?'What form is this?':esc(w.pos)}</p>${rv.shown?ans:''}</div>
+    ${rv.shown?`<div class="rate">${['Again','Hard','Good','Easy'].map((l,r)=>`<button data-rate="${r}" class="${r===2?'pri':''}">${l}<small${r===2?' style="color:inherit"':''}>${ivlLabel(sched(w.srs,r))}</small></button>`).join('')}</div>`
+    :`<div class="rate" style="grid-template-columns:1fr"><button class="pri" data-act="show">Show answer</button></div>`}
+    <p style="text-align:center"><button class="link" data-act="end">End session</button></p>`;
+}
+function rate(r){
+  const rv=S.rv,w=cl(S.words.get(rv.q[rv.i]));
+  w.srs=sched(w.srs,r);saveWord(w).catch(()=>{});rv.done++;
+  if(r===0&&!rv.again.has(w.id)){rv.again.add(w.id);rv.q.push(w.id)}
+  rv.i++;rv.shown=false;showCard();
+}
+
+/* ---------- export ---------- */
+function ankiText(){
+  const clean=s=>String(s==null?'':s).replace(/[\t\n\r]+/g,' ');
+  return '#separator:tab\n#html:true\n#tags column:3\n'+[...S.words.values()].map(w=>[clean(w.pp||w.lemma),clean(esc(w.gloss)+(w.group?`<br><small>${esc(w.group)}</small>`:'')),clean(['latin',w.pos,...new Set((w.enc||[]).map(e=>e.ch).filter(Boolean))].join(' '))].join('\t')).join('\n');
+}
+const jsonText=()=>JSON.stringify({app:'latin-vocabulary-log',version:1,exported:new Date().toISOString(),words:[...S.words.values()],notes:S.notes},null,1);
+async function importFile(file){
+  try{
+    const d=JSON.parse(await file.text());
+    const ws=Array.isArray(d)?d:d.words;if(!Array.isArray(ws))throw 0;
+    let n=0;
+    for(const x of ws){
+      if(!x||typeof x!=='object'||!x.lemma)continue;
+      const w=cl(x);w.id=String(w.id||nid()).replace(/[^A-Za-z0-9_\-.~:@+]/g,'').slice(0,60)||nid();
+      try{await saveWord(w);n++}catch(e){}
+    }
+    if(d.notes&&typeof d.notes==='object'){for(const[k,v]of Object.entries(d.notes))if(TOPIC[k]&&typeof v==='string')S.notes[k]=v;(await storeP).saveNotes().catch(()=>{})}
+    toast(`Restored ${n} word${n===1?'':'s'}`);
+  }catch(e){toast('That file is not a backup from this page')}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input.la,textarea.la'))lastField=t});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.tab)return setTab(d.tab,true);
+  if(d.ins){const f=lastField||$('#f-form');const s=f.selectionStart==null?f.value.length:f.selectionStart,en=f.selectionEnd==null?s:f.selectionEnd;f.value=f.value.slice(0,s)+d.ins+f.value.slice(en);f.focus();f.setSelectionRange(s+1,s+1);f.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(d.open){S.sel=d.open;S.editing=false;setTab('lexicon',true);window.scrollTo({top:0});return}
+  if(d.pos){S.pos=d.pos;renderWords();return}
+  if(d.tag){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);const tags=new Set(S.draft.tags);on?tags.add(d.tag):tags.delete(d.tag);S.draft.tags=[...tags];const sm=t.closest('details').querySelector('summary');sm.textContent=S.draft.tags.length?S.draft.tags.map(k=>TOPIC[k].n).join(', '):'Choose topics';return}
+  if(d.topic){S.topic=d.topic;renderTopics();renderTopic();if(innerWidth<740)$('#topic').scrollIntoView();return}
+  if(d.mode){S.mode=d.mode;renderReview();return}
+  if(d.rate){rate(+d.rate);return}
+  if(d.cand!==undefined){applyCand(+d.cand);return}
+  if(d.delenc){const w=cl(S.words.get(S.sel));w.enc=w.enc.filter(x=>x.id!==d.delenc);w.seen=Math.max(w.enc.length,(w.seen||0)-1);saveWord(w).catch(()=>{});toast('Encounter removed');return}
+  switch(d.act){
+    case'manual':return manual();
+    case'save-draft':return saveDraft();
+    case'discard':S.draft=null;return renderDraft();
+    case'back':S.sel=null;S.editing=false;return refresh();
+    case'edit':return renderEdit();
+    case'save-edit':return saveEdit();
+    case'cancel-edit':S.editing=false;return renderDetail();
+    case'del-word':
+      if(t.dataset.armed){delWord(S.sel).catch(()=>{});toast('Word deleted');return}
+      t.dataset.armed='1';t.textContent='Tap again to delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete word'}},4000);return;
+    case'paradigm':return buildParadigm();
+    case'start':return startReview();
+    case'show':S.rv.shown=true;return showCard();
+    case'end':S.rv=null;return renderReview();
+    case'anki-dl':return saveFile('latin-vocabulary-anki.txt',ankiText(),'text/plain');
+    case'anki-copy':return copy(ankiText());
+    case'json-dl':return saveFile(`latin-vocabulary-backup-${today()}.json`,jsonText(),'application/json');
+    case'json-copy':return copy(jsonText());
+  }
+});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();doParse()});
+$('#f-ch').addEventListener('change',e=>{try{localStorage.setItem('latinlog.ch',e.target.value)}catch(x){}});
+$('#q').addEventListener('input',renderWords);
+$('#sort').addEventListener('change',renderWords);
+$('#imp').addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''});
+document.addEventListener('input',e=>{if(e.target.id==='g-notes')noteInput(e.target)});
+document.addEventListener('keydown',e=>{
+  if(S.tab!=='review'||!S.rv||e.target.matches('input,textarea,select'))return;
+  if(!S.rv.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();S.rv.shown=true;showCard()}
+  else if(S.rv.shown&&/^[1-4]$/.test(e.key))rate(+e.key-1);
+});
+addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
+
+/* ---------- boot ---------- */
+initLog();
+setTab(location.hash.slice(1)||'log');
+(async()=>{
+  setStatus('');
+  startWorker();
+  const store=idbStore();storeReady(store);await store.start();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>

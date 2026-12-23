@@ -1,0 +1,14 @@
+{
+  "name": "Liber Vocabulorum",
+  "short_name": "Vocabula",
+  "description": "A personal Latin vocabulary log for Lingua Latina per se Illustrata, with an offline dictionary.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9b2226",
+  "theme_color": "#9b2226",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
